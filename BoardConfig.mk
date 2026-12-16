@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 OpWatch-Os contributors
 #
-# Bringup BoardConfig for OnePlus Watch 3 43 mm (OPWE242 / monaco).
-# Architecture switched to pure ARM32 userspace (armeabi-v7a / zygote32) to
-# match the 100% ELF32 Adreno graphics/HAL stack observed on BOTH
-# OnePlus Watch 3 (OPWE242, Android 14) and OnePlus Watch 4 (OPWWE261, Android 16).
+# Complete bringup BoardConfig for OnePlus Watch 3 43 mm (OPWE242 / monaco).
+# - ARM32 userspace (armeabi-v7a / zygote32) matching monaco ELF32 Adreno stack
+# - KMI-matched OPWE242 5.15.170 GKI kernel + vendor_ramdisk/vendor_dlkm/system_dlkm modules + dtb + dtbo
+# - Exact OPWE242 boot/init_boot/vendor_boot/dtbo/super partition geometry (from stock OPWE242_11_A.128)
 
 include build/make/target/product/build_variables.mk
 
@@ -19,13 +19,75 @@ TARGET_CPU_ABI2 := armeabi
 TARGET_BOARD_PLATFORM := monaco
 TARGET_BOOTLOADER_BOARD_NAME := monaco
 
-# Observed kernel page size on both Watch 3 (5.15) and Watch 4 (6.6) is 4096 bytes.
+# 4 KiB kernel pages (observed on OPWE242)
 TARGET_BOOTS_16K := false
 
-# Kernel, bootloader and recovery handled separately
-TARGET_NO_KERNEL := true
+# Bootloader & dedicated recovery handled separately
+TARGET_NO_KERNEL := false
 TARGET_NO_BOOTLOADER := true
 TARGET_NO_RECOVERY := true
+
+# GKI Boot / Init Boot / Vendor Boot / DTBO (header v4, exact OPWE242 A.128 geometry)
+BOARD_USES_GENERIC_KERNEL_IMAGE := true
+BOARD_BOOT_HEADER_VERSION := 4
+BOARD_INIT_BOOT_HEADER_VERSION := 4
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+BOARD_KERNEL_BASE := 0x00000000
+BOARD_KERNEL_PAGESIZE := 4096
+BOARD_KERNEL_OFFSET := 0x00008000
+BOARD_RAMDISK_OFFSET := 0x01000000
+BOARD_KERNEL_TAGS_OFFSET := 0x00000100
+BOARD_DTB_OFFSET := 0x01f00000
+
+BOARD_MKBOOTIMG_ARGS := \
+    --header_version $(BOARD_BOOT_HEADER_VERSION) \
+    --base $(BOARD_KERNEL_BASE) \
+    --pagesize $(BOARD_KERNEL_PAGESIZE) \
+    --kernel_offset $(BOARD_KERNEL_OFFSET) \
+    --ramdisk_offset $(BOARD_RAMDISK_OFFSET) \
+    --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) \
+    --dtb_offset $(BOARD_DTB_OFFSET)
+
+BOARD_MKBOOTIMG_INIT_ARGS := \
+    --header_version $(BOARD_INIT_BOOT_HEADER_VERSION)
+
+BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
+BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := 8388608
+BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 100663296
+BOARD_DTBOIMG_PARTITION_SIZE := 10485760
+BOARD_PREBUILT_DTBOIMAGE := vendor/oneplus/OPWE242/prebuilt-kernel/dtbo.img
+
+BOARD_KERNEL_CMDLINE := \
+    lpm_levels.sleep_disabled=1 \
+    video=vfb:640x400,bpp=32,memsize=3072000 \
+    msm_rtb.filter=0x237 \
+    service_locator.enable=1 \
+    swiotlb=noforce \
+    kpti=off \
+    cgroup.memory=nokmem,nosocket \
+    loop.max_part=7
+
+# Bringup bootconfig (stock hardware/memcg + permissive SELinux for initial ADB bringup)
+BOARD_BOOTCONFIG := \
+    androidboot.hardware=qcom \
+    androidboot.memcg=1 \
+    androidboot.selinux=permissive
+
+# Prebuilt KMI-matched 5.15.170 kernel modules (do not strip ARM64 .ko on ARM32 target)
+BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
+BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
+BOARD_DO_NOT_STRIP_SYSTEM_MODULES := true
+
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(sort $(wildcard vendor/oneplus/OPWE242/prebuilt-kernel/vendor_ramdisk_modules/*.ko))
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat vendor/oneplus/OPWE242/prebuilt-kernel/vendor_ramdisk_modules/modules.load 2>/dev/null))
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := vendor/oneplus/OPWE242/prebuilt-kernel/vendor_ramdisk_modules/modules.blocklist
+
+BOARD_VENDOR_KERNEL_MODULES := $(sort $(wildcard vendor/oneplus/OPWE242/prebuilt-kernel/vendor_dlkm_modules/*.ko))
+BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat vendor/oneplus/OPWE242/prebuilt-kernel/vendor_dlkm_modules/modules.load 2>/dev/null))
+BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := vendor/oneplus/OPWE242/prebuilt-kernel/vendor_dlkm_modules/modules.blocklist
+
+BOARD_SYSTEM_KERNEL_MODULES := $(sort $(wildcard vendor/oneplus/OPWE242/prebuilt-kernel/system_dlkm_modules/*.ko))
+BOARD_SYSTEM_KERNEL_MODULES_LOAD := $(strip $(shell cat vendor/oneplus/OPWE242/prebuilt-kernel/system_dlkm_modules/modules.load 2>/dev/null))
 
 # Filesystems (matching OPWE242 non-A/B /vendor/etc/fstab.qcom)
 TARGET_USERIMAGES_USE_EXT4 := true
@@ -53,7 +115,13 @@ BOARD_USES_METADATA_PARTITION := true
 BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_CACHEIMAGE_PARTITION_SIZE := 16777216
 
-# Dynamic image sizing for bringup validation
+# Exact OPWE242 dynamic partitions & super.img geometry (from stock dynamic_partitions_op_list)
+BOARD_SUPER_PARTITION_SIZE := 5792333824
+BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
+BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor product system_ext vendor_dlkm system_dlkm
+BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 5788139520
+BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
+
 BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE := 33554432
 BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 16777216
 BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 16777216
@@ -61,7 +129,7 @@ BOARD_VENDORIMAGE_PARTITION_RESERVED_SIZE := 16777216
 BOARD_VENDOR_DLKMIMAGE_PARTITION_RESERVED_SIZE := 4194304
 BOARD_SYSTEM_DLKMIMAGE_PARTITION_RESERVED_SIZE := 4194304
 
-# Treble, VINTF (hybrid monaco Android 16 / 202504 AIDL base) & Properties
+# Treble, VINTF & Properties
 BOARD_PROPERTY_OVERRIDES_SPLIT_ENABLED := true
 USE_XML_AUDIO_POLICY_CONF := 1
 TARGET_LMKD_STATS_LOG := true
@@ -75,7 +143,6 @@ BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 0
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 1
-
 
 # Allow hybrid prebuilt ELF blobs via PRODUCT_COPY_FILES during bringup
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true

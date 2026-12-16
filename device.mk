@@ -97,3 +97,12 @@ PRODUCT_VENDOR_PROPERTIES += \
 
 # Hybrid vendor tree (Watch 4 monaco Android 16 SoC HALs + Watch 3 OPWE242 board configs)
 $(call inherit-product-if-exists, vendor/oneplus/OPWE242/OPWE242-vendor.mk)
+
+# Prebuilt KMI-matched OPWE242 5.15.170 kernel, DTB, and first-stage ramdisk fstab
+PRODUCT_COPY_FILES += \
+    vendor/oneplus/OPWE242/prebuilt-kernel/Image:kernel \
+    vendor/oneplus/OPWE242/prebuilt-kernel/dtb.img:dtb.img \
+    vendor/oneplus/OPWE242/proprietary/vendor/etc/fstab.qcom:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.qcom
+
+# OPWE242 uses non-A/B dynamic partitions (BLOCK OTA, no slotselect)
+AB_OTA_UPDATER := false
