@@ -83,3 +83,6 @@ BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 # VINTF device manifests (monaco Android 16 / 202504 AIDL base)
 DEVICE_MANIFEST_FILE += $(wildcard vendor/oneplus/OPWE242/proprietary/vendor/etc/vintf/manifest_monaco.xml)
 DEVICE_MANIFEST_FILE += $(sort $(wildcard vendor/oneplus/OPWE242/proprietary/vendor/etc/vintf/manifest/*.xml))
+
+# Qualcomm vendor AIDs (vendor_qti_diag, vendor_rfs, etc.)
+TARGET_FS_CONFIG_GEN := device/oneplus/OPWE242/config.fs
