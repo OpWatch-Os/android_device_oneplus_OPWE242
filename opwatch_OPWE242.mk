@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 OpWatch-Os contributors
 #
-# Experimental AOSP 17 bringup lunch product for OnePlus Watch 3 43 mm (OPWE242).
-# WARNING: This target validates AOSP 17 compilation with OPWE242 properties and
-# Wear baseline configuration. It is NOT a complete or flashable device ROM.
+# Experimental AOSP 17 ARM32 Wear bringup product for OnePlus Watch 3 43 mm (OPWE242)
+# using hybrid Qualcomm monaco Android 16 (OPWWE261) SoC HALs + OPWE242 board configs.
 
-# 1. Multilib runtime baseline (must be inherited before product overrides)
-$(call inherit-product, device/oneplus/OPWE242/product-runtime.fragment.mk)
+# 1. Pure ARM32 userspace runtime (matches ELF32 Adreno graphics on monaco)
+TARGET_SUPPORTS_32_BIT_APPS := true
+TARGET_SUPPORTS_64_BIT_APPS := false
+PRODUCT_VENDOR_PROPERTIES += ro.zygote=zygote32
 
 # 2. Core AOSP system / system_ext / product / vendor baselines
 $(call inherit-product, $(SRC_TARGET_DIR)/product/base_system.mk)
@@ -21,7 +22,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/base_system_ext.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/base_product.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/handheld_vendor.mk)
 
-# 3. OPWE242 device configuration
+# 3. OPWE242 device configuration (+ hybrid vendor hook)
 $(call inherit-product, device/oneplus/OPWE242/device.mk)
 
 # 4. Product identity
@@ -31,5 +32,4 @@ PRODUCT_BRAND := OnePlus
 PRODUCT_MODEL := OnePlus Watch 3 43mm
 PRODUCT_MANUFACTURER := OnePlus
 
-# Relax artifact path requirements during early bringup before full vendor tree
 PRODUCT_ENFORCE_ARTIFACT_PATH_REQUIREMENTS := relaxed

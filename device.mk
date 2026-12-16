@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 OpWatch-Os contributors
 #
-# Experimental device configuration for OnePlus Watch 3 43 mm (OPWE242 / monaco).
-# Values below reflect hardware/runtime observations from stock OPWE242_11_A.165
-# combined with AOSP 17 Wear baseline packages.
+# Device configuration for OnePlus Watch 3 43 mm (OPWE242 / monaco)
+# Hybrid integration:
+#   - Userspace ABI: ARM32 (armeabi-v7a / zygote32) matching monaco ELF32 Adreno stack
+#   - Qualcomm monaco SoC HALs / graphics: Android 16 / 202504 AIDL (OPWWE261 base)
+#   - Board-specific configs (fstab non-A/B, init, display, sensors): OPWE242 A.165
 
-# Shipping API level observed on stock OPWE242_11_A.165 (Android 14 / SDK 34)
 PRODUCT_SHIPPING_API_LEVEL := 34
 
-# Dynamic partitions (ro.boot.dynamic_partitions=true on stock)
+# Dynamic partitions (ro.boot.dynamic_partitions=true)
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_USE_DYNAMIC_PARTITION_SIZE := true
 
@@ -17,7 +18,7 @@ PRODUCT_CHARACTERISTICS := nosdcard,watch
 PRODUCT_AAPT_CONFIG := normal hdpi xhdpi
 PRODUCT_AAPT_PREF_CONFIG := xhdpi
 
-# Do not assume 16 KiB page size (stock kernel uses 4 KiB pages)
+# 4 KiB kernel pages
 PRODUCT_NO_BIONIC_PAGE_SIZE_MACRO := true
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
@@ -70,7 +71,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/aosp_excluded_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/aosp_excluded_hardware.xml \
     $(LOCAL_PATH)/configs/wear_excluded_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/wear_excluded_hardware.xml
 
-# Observed display, low-RAM and runtime properties (OPWE242_11_A.165)
+# Observed display, low-RAM and runtime properties (OPWE242_11_A.165 + monaco)
 PRODUCT_PRODUCT_PROPERTIES += \
     config.disable_cameraservice=true \
     ro.config.low_ram=true \
@@ -82,6 +83,9 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.sf.lcd_density=360 \
     ro.soc.manufacturer=QTI \
     ro.soc.model=monaco \
+    ro.hardware.egl=adreno \
+    ro.hardware.vulkan=adreno \
+    ro.hardware.nfc_nci=nqx.default \
     ro.opengles.version=196609 \
     ro.surface_flinger.has_HDR_display=true \
     ro.surface_flinger.has_wide_color_display=true \
@@ -91,5 +95,5 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.surface_flinger.wcg_composition_dataspace=143261696 \
     ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
 
-# Hook for future private/local vendor integration (not present in public tree)
+# Hybrid vendor tree (Watch 4 monaco Android 16 SoC HALs + Watch 3 OPWE242 board configs)
 $(call inherit-product-if-exists, vendor/oneplus/OPWE242/OPWE242-vendor.mk)
