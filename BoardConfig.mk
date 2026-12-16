@@ -3,8 +3,8 @@
 #
 # Complete bringup BoardConfig for OnePlus Watch 3 43 mm (OPWE242 / monaco).
 # - ARM32 userspace (armeabi-v7a / zygote32) matching monaco ELF32 Adreno stack
-# - KMI-matched OPWE242 5.15.170 GKI kernel + vendor_ramdisk/vendor_dlkm/system_dlkm modules + dtb + dtbo
-# - Exact OPWE242 boot/init_boot/vendor_boot/dtbo/super partition geometry (from stock OPWE242_11_A.128)
+# - KMI-matched OPWE242 5.15.185 GKI kernel + vendor_ramdisk/vendor_dlkm/system_dlkm modules + dtb + dtbo
+# - Exact OPWE242 boot/init_boot/vendor_boot/dtbo/super partition geometry (from stock OPWWE251/OPWE242 A.165)
 
 include build/make/target/product/build_variables.mk
 
@@ -73,7 +73,7 @@ BOARD_BOOTCONFIG := \
     androidboot.memcg=1 \
     androidboot.selinux=permissive
 
-# Prebuilt KMI-matched 5.15.170 kernel modules (do not strip ARM64 .ko on ARM32 target)
+# Prebuilt KMI-matched 5.15.185 kernel modules (do not strip ARM64 .ko on ARM32 target)
 BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
 BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
 BOARD_DO_NOT_STRIP_SYSTEM_MODULES := true
