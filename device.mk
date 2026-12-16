@@ -109,3 +109,6 @@ AB_OTA_UPDATER := false
 # Unified OnePlus Watch 3 (43 mm OPWE242 / 46 mm OPWWE251) runtime variant switcher
 PRODUCT_COPY_FILES += \
     device/oneplus/OPWE242/configs/init.opwatch.variant.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.variant.rc
+
+# OpWatch-Os ROM version code and branding properties
+$(call inherit-product, device/oneplus/OPWE242/opwatch_version.mk)

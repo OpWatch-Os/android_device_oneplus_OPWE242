@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 OpWatch-Os contributors
+#
+# OpWatch-Os ROM versioning scheme:
+#   OPWATCH_VERSION_CODE = MAJOR * 10000 + MINOR * 100 + BUILD_SEQ
+#   Example: 17.0 Beta 2 -> 170002
+
+OPWATCH_VERSION_MAJOR := 17
+OPWATCH_VERSION_MINOR := 0
+OPWATCH_RELEASE_CHANNEL := BETA
+OPWATCH_BUILD_SEQ := 2
+OPWATCH_VERSION_CODE := 170002
+
+OPWATCH_VERSION := $(OPWATCH_VERSION_MAJOR).$(OPWATCH_VERSION_MINOR)
+OPWATCH_RELEASE_TAG := $(OPWATCH_RELEASE_CHANNEL)$(OPWATCH_BUILD_SEQ)
+OPWATCH_DISPLAY_VERSION := OpWatch-Os-$(OPWATCH_VERSION)-$(OPWATCH_RELEASE_TAG)
+
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.opwatch.version=$(OPWATCH_VERSION) \
+    ro.opwatch.version.code=$(OPWATCH_VERSION_CODE) \
+    ro.opwatch.release.type=$(OPWATCH_RELEASE_TAG) \
+    ro.opwatch.display.version=$(OPWATCH_DISPLAY_VERSION) \
+    ro.opwatch.device=watch3-unified \
+    ro.modversion=$(OPWATCH_DISPLAY_VERSION)-$(OPWATCH_VERSION_CODE)
