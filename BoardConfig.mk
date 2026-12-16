@@ -86,3 +86,6 @@ DEVICE_MANIFEST_FILE += $(sort $(wildcard vendor/oneplus/OPWE242/proprietary/ven
 
 # Qualcomm vendor AIDs (vendor_qti_diag, vendor_rfs, etc.)
 TARGET_FS_CONFIG_GEN := device/oneplus/OPWE242/config.fs
+
+# Device framework compatibility matrix for monaco/Oplus/Wear vendor HALs
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := device/oneplus/OPWE242/configs/framework_compatibility_matrix.xml
