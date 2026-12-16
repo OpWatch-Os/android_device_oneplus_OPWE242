@@ -116,7 +116,7 @@ BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_CACHEIMAGE_PARTITION_SIZE := 16777216
 
 # Exact OPWE242 dynamic partitions & super.img geometry (from stock dynamic_partitions_op_list)
-BOARD_SUPER_PARTITION_SIZE := 5792333824
+BOARD_SUPER_PARTITION_SIZE := 5892997120
 BOARD_SUPER_PARTITION_GROUPS := qti_dynamic_partitions
 BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST := system vendor product system_ext vendor_dlkm system_dlkm
 BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 5788139520
