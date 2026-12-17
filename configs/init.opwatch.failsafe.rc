@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 OpWatch-Os contributors
-#
-# Experimental bringup failsafe for A-only OnePlus Watch 3 (no hardware key combo
-# for fastboot/EDL).
-#
-# 1. During post-fs, arms standard Android BCB "bootonce-bootloader" in misc[0..31].
-# 2. Only when sys.boot_completed=1 is reached, clears misc[0..31].
-# 3. Ensures direct configfs USB ADB comes up on 4e00000.dwc3 during boot.
 
 service opwatch_early_kmsg /vendor/bin/sh /vendor/bin/opwatch_early_kmsg.sh
     user root
@@ -15,13 +8,11 @@ service opwatch_early_kmsg /vendor/bin/sh /vendor/bin/opwatch_early_kmsg.sh
     disabled
     oneshot
 
+on early-init
+    start opwatch_early_kmsg
+
 on post-fs
     exec u:r:su:s0 root root -- /vendor/bin/opwatch_bcb_failsafe arm
-
-on boot
-    setprop sys.usb.controller 4e00000.dwc3
-    setprop sys.usb.configfs 1
-    setprop sys.usb.config adb
 
 on property:sys.boot_completed=1
     exec_background u:r:su:s0 root root -- /vendor/bin/opwatch_bcb_failsafe disarm

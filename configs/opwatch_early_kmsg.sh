@@ -1,10 +1,11 @@
 #!/vendor/bin/sh
-# Bringup-only live USB CDC-ACM (ttyGS0) dmesg streamer.
-# Exposes /dev/ttyACM0 on host right from early-init so we can read kernel & init
-# logs even if mount_all / vold / apexd / adbd / SurfaceFlinger fail later.
+# Bringup-only bidirectional USB CDC-ACM (ttyGS0) console:
+#   TX (watch -> host): periodic mount + getprop + dmesg + logcat snapshots
+#   RX (host -> watch): "REBOOT_BOOTLOADER" arms BCB & reboots to ABL fastboot,
+#                       "SNAP" triggers an immediate log snapshot.
 
 exec >/dev/kmsg 2>&1
-echo "<6>opwatch_early_kmsg: starting USB CDC-ACM console"
+echo "<6>opwatch_early_kmsg: starting bidirectional USB CDC-ACM console"
 
 mkdir -p /config 2>/dev/null || true
 mount -t configfs none /config 2>/dev/null || true
@@ -35,11 +36,7 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
     sleep 0.5
 done
 
-if [ -z "$UDC" ]; then
-    echo "<3>opwatch_early_kmsg: no UDC found in /sys/class/udc"
-    exit 1
-fi
-
+[ -n "$UDC" ] || exit 1
 echo "$UDC" > "$G/UDC"
 echo "<6>opwatch_early_kmsg: bound CDC-ACM to UDC=$UDC"
 
@@ -47,21 +44,55 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
     [ -c /dev/ttyGS0 ] && break
     sleep 0.5
 done
+[ -c /dev/ttyGS0 ] || exit 1
 
-if [ ! -c /dev/ttyGS0 ]; then
-    echo "<3>opwatch_early_kmsg: /dev/ttyGS0 did not appear"
-    exit 1
-fi
-
-# Periodically flush full dmesg snapshots + key properties to /dev/ttyGS0 so host
-# never misses early lines even if /dev/ttyACM0 is opened a few seconds after boot.
-for round in 1 2 3 4 5 6 7 8 9 10 11 12; do
-    sleep 3
+dump_snap() {
+    local tag="$1"
     {
-        echo "========== OPWATCH_KMSG_SNAPSHOT round=$round =========="
-        /system/bin/dmesg 2>/dev/null || /vendor/bin/toybox_vendor dmesg 2>/dev/null || true
-        echo "---------- OPWATCH_PROPS round=$round ----------"
-        getprop | grep -E "ro\.opwatch|ro\.product\.|ro\.boot\.|sys\.boot|init\.svc\.|vendor\.all|vold\.|apexd\.|hwservicemanager" 2>/dev/null || true
-        echo "========== END_SNAPSHOT round=$round =========="
+        echo "========== OPWATCH_SNAP round=$tag =========="
+        echo "--- MOUNTS ---"
+        mount | grep -E " /data | /metadata | /cache | /vendor/firmware_mnt " 2>/dev/null || true
+        echo "--- PROPS ---"
+        getprop | grep -E "ro\.opwatch|ro\.crypto|sys\.boot|init\.svc\.|vold\.|apexd\.|sys\.usb|vendor\.usb" 2>/dev/null || true
+        echo "--- DMESG TAIL (150) ---"
+        (/system/bin/dmesg 2>/dev/null || /vendor/bin/toybox_vendor dmesg 2>/dev/null) | grep -v "avc:  denied" | tail -n 150 || true
+        echo "--- LOGCAT TAIL (120) ---"
+        /system/bin/logcat -d -v time 2>/dev/null | tail -n 120 || true
+        echo "========== END_SNAP round=$tag =========="
     } > /dev/ttyGS0 2>/dev/null || true
+}
+
+# Background command receiver on /dev/ttyGS0
+(
+    while true; do
+        if read -r cmd < /dev/ttyGS0; then
+            cmd=$(echo "$cmd" | tr -d '\r\n')
+            case "$cmd" in
+                REBOOT_BOOTLOADER)
+                    echo "<6>opwatch_early_kmsg: received REBOOT_BOOTLOADER over ttyGS0"
+                    echo "ACK:REBOOT_BOOTLOADER" > /dev/ttyGS0 2>/dev/null || true
+                    /vendor/bin/opwatch_bcb_failsafe arm 2>/dev/null || true
+                    sync
+                    setprop sys.powerctl reboot,bootloader
+                    sleep 2
+                    /system/bin/reboot bootloader 2>/dev/null || true
+                    sleep 2
+                    echo b > /proc/sysrq-trigger 2>/dev/null || true
+                    ;;
+                SNAP)
+                    dump_snap "ondemand"
+                    ;;
+            esac
+        else
+            sleep 0.5
+        fi
+    done
+) &
+
+# Periodic snapshots for the first ~2 minutes
+for round in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    sleep 5
+    dump_snap "$round"
 done
+# Keep command listener alive indefinitely
+wait
