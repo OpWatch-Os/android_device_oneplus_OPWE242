@@ -1,0 +1,12 @@
+# OnePlus Watch 3 43mm (OPWE242, 1.32" 466x466, 345 mAh)
+ro.product.brand=OnePlus
+ro.product.manufacturer=OnePlus
+ro.product.model=OnePlus Watch 3 43mm
+ro.product.device=OPWE242
+ro.product.name=opwatch_OPWE242
+ro.product.vendor.model=OnePlus Watch 3 43mm
+ro.product.vendor.device=OPWE242
+ro.product.vendor.name=opwatch_OPWE242
+ro.sf.lcd_density=360
+vendor.display.lcd_density=360
+ro.opwatch.variant=OPWE242

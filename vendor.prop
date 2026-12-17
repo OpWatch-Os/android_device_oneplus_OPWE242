@@ -1,0 +1,4 @@
+# Runtime hardware variant identity & display density by bootloader ro.boot.prjname
+#   24965 / 24966 (0x6185 / 0x6186) -> OnePlus Watch 3 46mm (OPWWE251, 320 dpi)
+#   24967 / 24968 (0x6187 / 0x6188) -> OnePlus Watch 3 43mm (OPWE242, 360 dpi)
+import /vendor/etc/opwatch_variant_${ro.boot.prjname}.prop

@@ -159,3 +159,6 @@ TARGET_FS_CONFIG_GEN := device/oneplus/OPWE242/config.fs
 
 # Device framework compatibility matrix for monaco/Oplus/Wear vendor HALs
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := device/oneplus/OPWE242/configs/framework_compatibility_matrix.xml
+
+# Runtime hardware variant property import (43mm OPWE242 vs 46mm OPWWE251)
+TARGET_VENDOR_PROP += device/oneplus/OPWE242/vendor.prop

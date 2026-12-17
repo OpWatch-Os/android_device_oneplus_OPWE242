@@ -1,0 +1,12 @@
+# OnePlus Watch 3 46mm (OPWWE251, 1.50" 466x466, 631 mAh)
+ro.product.brand=OnePlus
+ro.product.manufacturer=OnePlus
+ro.product.model=OnePlus Watch 3
+ro.product.device=OPWWE251
+ro.product.name=opwatch_OPWWE251
+ro.product.vendor.model=OnePlus Watch 3
+ro.product.vendor.device=OPWWE251
+ro.product.vendor.name=opwatch_OPWWE251
+ro.sf.lcd_density=320
+vendor.display.lcd_density=320
+ro.opwatch.variant=OPWWE251

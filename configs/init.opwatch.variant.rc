@@ -5,15 +5,20 @@
 # Both models share the same monaco (SW5100) SoC, unified 5.15.185 kernel, DTB,
 # and 10-entry multi-board DTBO (panel + battery selected by bootloader board ID).
 #
-# Bootloader exposes ro.boot.prjname:
-#   - 24968 -> OnePlus Watch 3 43 mm (OPWE242, 1.32" 466x466 -> 360 dpi)
-#   - other -> OnePlus Watch 3 46 mm (OPWWE251, 1.50" 466x466 -> 320 dpi)
+# Bootloader exposes ro.boot.prjname (decimal of DTBO oplus,project-id):
+#   - 24965 / 24966 (0x6185 / 0x6186) -> OnePlus Watch 3 46 mm (OPWWE251, 1.50" -> 320 dpi)
+#   - 24967 / 24968 (0x6187 / 0x6188) -> OnePlus Watch 3 43 mm (OPWE242, 1.32" -> 360 dpi)
 #
-# Runs before SurfaceFlinger (early-boot) and aligns vendor.display.lcd_density
-# and ro.sf.lcd_density (compatible with init.qcom.rc line 93).
+# Hardware identity (ro.product.model/device/name) is loaded via vendor/build.prop
+# import /vendor/etc/opwatch_variant_${ro.boot.prjname}.prop; this rc ensures
+# vendor.display.lcd_density and ro.sf.lcd_density stay aligned before SurfaceFlinger.
 
 on early-boot
     setprop vendor.display.lcd_density 320
+
+on early-boot && property:ro.boot.prjname=24967
+    setprop vendor.display.lcd_density 360
+    setprop ro.sf.lcd_density 360
 
 on early-boot && property:ro.boot.prjname=24968
     setprop vendor.display.lcd_density 360

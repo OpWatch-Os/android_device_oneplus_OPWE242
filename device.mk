@@ -112,7 +112,11 @@ AB_OTA_UPDATER := false
 # and experimental bringup BCB bootonce-bootloader failsafe
 PRODUCT_COPY_FILES += \
     device/oneplus/OPWE242/configs/init.opwatch.variant.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.variant.rc \
-    device/oneplus/OPWE242/configs/init.opwatch.failsafe.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.failsafe.rc
+    device/oneplus/OPWE242/configs/init.opwatch.failsafe.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.failsafe.rc \
+    device/oneplus/OPWE242/configs/opwatch_variant_24965.prop:$(TARGET_COPY_OUT_VENDOR)/etc/opwatch_variant_24965.prop \
+    device/oneplus/OPWE242/configs/opwatch_variant_24966.prop:$(TARGET_COPY_OUT_VENDOR)/etc/opwatch_variant_24966.prop \
+    device/oneplus/OPWE242/configs/opwatch_variant_24967.prop:$(TARGET_COPY_OUT_VENDOR)/etc/opwatch_variant_24967.prop \
+    device/oneplus/OPWE242/configs/opwatch_variant_24968.prop:$(TARGET_COPY_OUT_VENDOR)/etc/opwatch_variant_24968.prop
 
 # Bringup-only insecure ADB (allows adb logcat/shell/reboot bootloader even if display fails)
 PRODUCT_SYSTEM_PROPERTIES += \
