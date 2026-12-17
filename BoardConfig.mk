@@ -71,7 +71,8 @@ BOARD_KERNEL_CMDLINE := \
 BOARD_BOOTCONFIG := \
     androidboot.hardware=qcom \
     androidboot.memcg=1 \
-    androidboot.selinux=permissive
+    androidboot.selinux=permissive \
+    androidboot.init_fatal_reboot_target=bootloader
 
 # Prebuilt KMI-matched 5.15.185 kernel modules (do not strip ARM64 .ko on ARM32 target)
 BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true

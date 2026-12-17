@@ -39,7 +39,8 @@ PRODUCT_PACKAGES += \
     $(RELEASE_PACKAGE_NFC_STACK) \
     fsck.f2fs \
     init.zygote32.rc \
-    netutils-wrapper-1.0
+    netutils-wrapper-1.0 \
+    opwatch_bcb_failsafe
 
 PRODUCT_HOST_PACKAGES += \
     fsck.f2fs
@@ -92,12 +93,13 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.surface_flinger.max_frame_buffer_acquired_buffers=3 \
     ro.surface_flinger.set_touch_timer_ms=200 \
     ro.surface_flinger.wcg_composition_dataspace=143261696 \
-    ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
+    ro.surface_flinger.force_hwc_copy_for_virtual_displays=true \
+    persist.vendor.usb.config=adb
 
 # Hybrid vendor tree (Watch 4 monaco Android 16 SoC HALs + Watch 3 OPWE242 board configs)
 $(call inherit-product-if-exists, vendor/oneplus/OPWE242/OPWE242-vendor.mk)
 
-# Prebuilt KMI-matched OPWE242 5.15.170 kernel, DTB, and first-stage ramdisk fstab
+# Prebuilt KMI-matched Watch 3 A.165 5.15.185 kernel, DTB, and first-stage ramdisk fstab
 PRODUCT_COPY_FILES += \
     vendor/oneplus/OPWE242/prebuilt-kernel/Image:kernel \
     vendor/oneplus/OPWE242/prebuilt-kernel/dtb.img:dtb.img \
@@ -107,8 +109,14 @@ PRODUCT_COPY_FILES += \
 AB_OTA_UPDATER := false
 
 # Unified OnePlus Watch 3 (43 mm OPWE242 / 46 mm OPWWE251) runtime variant switcher
+# and experimental bringup BCB bootonce-bootloader failsafe
 PRODUCT_COPY_FILES += \
-    device/oneplus/OPWE242/configs/init.opwatch.variant.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.variant.rc
+    device/oneplus/OPWE242/configs/init.opwatch.variant.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.variant.rc \
+    device/oneplus/OPWE242/configs/init.opwatch.failsafe.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.failsafe.rc
+
+# Bringup-only insecure ADB (allows adb logcat/shell/reboot bootloader even if display fails)
+PRODUCT_SYSTEM_PROPERTIES += \
+    ro.adb.secure=0
 
 # OpWatch-Os ROM version code and branding properties
 $(call inherit-product, device/oneplus/OPWE242/opwatch_version.mk)

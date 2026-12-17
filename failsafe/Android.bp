@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 OpWatch-Os contributors
+
+cc_binary {
+    name: "opwatch_bcb_failsafe",
+    vendor: true,
+    srcs: ["opwatch_bcb_failsafe.c"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}
