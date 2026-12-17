@@ -112,3 +112,4 @@
 /(vendor|system/vendor)/bin/wifilearner    u:object_r:opwatch_vendor_daemon_exec:s0
 /(vendor|system/vendor)/bin/wigignpt    u:object_r:opwatch_vendor_daemon_exec:s0
 /(vendor|system/vendor)/bin/opwatch_bcb_failsafe    u:object_r:opwatch_vendor_daemon_exec:s0
+/(vendor|system/vendor)/bin/opwatch_early_kmsg\.sh    u:object_r:opwatch_vendor_daemon_exec:s0

@@ -148,6 +148,7 @@ AB_OTA_UPDATER := false
 PRODUCT_COPY_FILES += \
     device/oneplus/OPWE242/configs/init.opwatch.variant.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.variant.rc \
     device/oneplus/OPWE242/configs/init.opwatch.failsafe.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.opwatch.failsafe.rc \
+    device/oneplus/OPWE242/configs/opwatch_early_kmsg.sh:$(TARGET_COPY_OUT_VENDOR)/bin/opwatch_early_kmsg.sh \
     device/oneplus/OPWE242/configs/opwatch_variant_24965.prop:$(TARGET_COPY_OUT_VENDOR)/etc/opwatch_variant_24965.prop \
     device/oneplus/OPWE242/configs/opwatch_variant_24966.prop:$(TARGET_COPY_OUT_VENDOR)/etc/opwatch_variant_24966.prop \
     device/oneplus/OPWE242/configs/opwatch_variant_24967.prop:$(TARGET_COPY_OUT_VENDOR)/etc/opwatch_variant_24967.prop \
