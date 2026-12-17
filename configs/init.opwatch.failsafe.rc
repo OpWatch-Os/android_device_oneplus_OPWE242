@@ -17,3 +17,9 @@ on post-fs
 
 on property:sys.boot_completed=1
     exec_background u:r:su:s0 root root -- /vendor/bin/opwatch_bcb_failsafe disarm
+
+# Bringup-only: guarantee direct configfs USB ADB comes up on 4e00000.dwc3
+on boot
+    setprop sys.usb.controller 4e00000.dwc3
+    setprop sys.usb.configfs 1
+    setprop sys.usb.config adb
