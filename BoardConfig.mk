@@ -162,3 +162,6 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := device/oneplus/OPWE242/configs/fra
 
 # Runtime hardware variant property import (43mm OPWE242 vs 46mm OPWWE251)
 TARGET_VENDOR_PROP += device/oneplus/OPWE242/vendor.prop
+
+# Vendor SELinux policy (HAL domain transitions and QTI/Oplus init domains)
+BOARD_VENDOR_SEPOLICY_DIRS += device/oneplus/OPWE242/sepolicy/vendor
